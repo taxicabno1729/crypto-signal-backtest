@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Reproduce results from committed data (offline)
+        run: python -m src.run_backtest
+      - name: Run tests
+        run: pytest -q
+      - name: Results must match the committed artifact
+        run: git diff --exit-code results.json
